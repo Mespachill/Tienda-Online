@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>TuProveedor PRO+</title>
+
+<style>
+body{font-family:Arial;margin:0;background:#f4f4f4}
+header{
+  background:linear-gradient(135deg,#ff6600,#ff8533);
+  color:#fff;
+  padding:30px 15px;
+  text-align:center;
+  box-shadow:0 4px 10px rgba(0,0,0,0.15);
+}
+
+header h1{
+  margin:0;
+  font-size:32px;
+}
+
+header p{
+  margin-top:8px;
+  font-size:16px;
+  opacity:0.95;
+}
+nav{background:#333;padding:10px;text-align:center}
+nav a{color:#fff;margin:10px;text-decoration:none;cursor:pointer}
+.section{display:none;padding:20px}
+.active{display:block}
+.grid{display:flex;gap:20px;flex-wrap:wrap}
+.card{
+  background:#fff;
+  padding:15px;
+  border-radius:15px;
+  width:220px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+.img-box{
+  width:100%;
+  height:140px;
+  background:#ddd;
+  border-radius:10px;
+  margin-bottom:10px;
+  overflow:hidden;
+}
+
+.img-box img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+button{
+  background:#ff6600;
+  color:#fff;
+  border:none;
+  padding:10px 14px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#e65c00;
+  transform:scale(1.03);
+}
+#carrito{position:fixed;right:0;top:0;width:260px;height:100%;background:#222;color:#fff;padding:10px;overflow:auto}
+input, select, textarea{width:100%;margin:5px 0;padding:5px}
+
+/* 🔥 ESTADOS */
+.estado {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: white;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.pendiente { background: orange; }
+.confirmado { background: blue; }
+.entregado { background: green; }
+
+.resumen-grid{
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap;
+  margin-top:20px;
+}
+
+.resumen-card{
+  background:#fff;
+  padding:20px;
+  border-radius:15px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  min-width:180px;
+  text-align:center;
+}
+
+.resumen-card h3{
+  margin:0 0 10px 0;
+  font-size:18px;
+}
+
+.resumen-card p{
+  font-size:22px;
+  font-weight:bold;
+  margin:0;
+  color:#ff6600;
+}
+
+.checkout-box{
+  background:#fff;
+  padding:20px;
+  border-radius:15px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  max-width:500px;
+}
+
+.checkout-box h2{
+  margin-top:0;
+}
+
+#resumenCheckout p{
+  margin:6px 0;
+  padding:8px;
+  background:#f9f9f9;
+  border-radius:8px;
+}
+
+.catalogo-top{
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+  background:#fff;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.08);
+}
+
+.catalogo-top input,
+.catalogo-top select{
+  flex:1;
+  min-width:200px;
+}
+
+.banner{
+  background:linear-gradient(135deg,#ff6600,#ff944d);
+  color:#fff;
+  text-align:center;
+  padding:40px 20px;
+}
+
+.banner h2{
+  margin:0;
+  font-size:26px;
+}
+
+.banner p{
+  margin:10px 0 20px 0;
+}
+
+.banner button{
+  background:#fff;
+  color:#ff6600;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+  <h1>TuProveedor</h1>
+  <p>Catálogo profesional y pedidos rápidos</p>
+</header>
+
+<div class="banner">
+  <h2>Todo lo que necesitas en un solo lugar</h2>
+  <p>Compra fácil, rápido y seguro</p>
+  <button onclick="mostrar('catalogo')">Ver catálogo</button>
+</div>
+
+<nav>
+<a onclick="mostrar('catalogo')">Catálogo</a>
+<a id="btnAdmin" onclick="mostrar('admin')">Panel</a>
+<a onclick="mostrar('nosotros')">Nosotros</a>
+<a onclick="mostrar('contacto')">Contacto</a>
+<a onclick="mostrar('login')">Cuenta</a>
+<a id="btnPedidos" onclick="mostrar('pedidos'); cargarPedidos()">Pedidos</a>
+<a id="btnResumen" onclick="mostrar('resumen'); cargarResumen()">Resumen</a>
+<a id="btnSalir" onclick="cerrarSesion()">Salir</a>
+</nav>
+
+<!-- CATALOGO -->
+<div id="catalogo" class="section active">
+  <h2>Catálogo</h2>
+
+<div class="catalogo-top">
+  <input type="text" id="buscador" placeholder="Buscar producto" onkeyup="buscar()">
+
+  <select id="filtro" onchange="filtrar()">
+    <option value="">Todas</option>
+    <option value="herramienta">Herramientas</option>
+    <option value="material">Materiales</option>
+  </select>
+</div>
+
+<div class="grid" id="productos"></div>
+</div>
+
+<!-- PANEL -->
+<div id="admin" class="section">
+<h2>Panel (Agregar productos)</h2>
+<input type="text" id="nombre" placeholder="Nombre">
+<input type="number" id="precio" placeholder="Precio">
+<input type="text" id="imagen" placeholder="URL imagen">
+<input type="text" id="categoria" placeholder="Categoría">
+<input type="number" id="stock" placeholder="Stock">
+<button onclick="agregarProducto()">Agregar</button>
+</div>
+
+<!-- NOSOTROS -->
+<div id="nosotros" class="section">
+<h2>Nosotros</h2>
+<p>Aquí puedes contar la historia de tu negocio, años de experiencia, proveedores, etc.</p>
+</div>
+
+<!-- CONTACTO -->
+<div id="contacto" class="section">
+<h2>Contacto</h2>
+<input placeholder="Nombre">
+<input placeholder="Número">
+<textarea placeholder="Mensaje"></textarea>
+<button>Enviar</button>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="section">
+<h2>Crear cuenta / Iniciar sesión</h2>
+<input id="user" placeholder="Usuario">
+<input id="pass" type="password" placeholder="Contraseña">
+<button onclick="guardarUsuario()">Registrarse</button>
+<button onclick="login()">Entrar</button>
+</div>
+
+<!-- CHECKOUT -->
+<div id="checkout" class="section">
+  <div class="checkout-box">
+    <h2>Finalizar compra</h2>  
+
+    <div id="resumenCheckout"></div>
+
+    <p><strong>Total:</strong> S/ <span id="totalCheckout">0</span></p>
+
+    <input type="text" id="nombreCliente" placeholder="Tu nombre">
+    <input type="text" id="telefonoCliente" placeholder="Tu teléfono">
+    <input type="text" id="direccionCliente" placeholder="Tu dirección">
+
+    <select id="metodoPago" onchange="mostrarInfoPago()">
+      <option value="">Selecciona método de pago</option>
+      <option value="yape">Yape</option>
+      <option value="transferencia">Transferencia</option>
+      <option value="contraentrega">Contra entrega</option>
+    </select>
+
+    <div id="infoPago"></div>
+
+    <button id="btnPedido" onclick="enviarWhatsApp()">Completar pedido</button>
+  </div>
+</div>
+<div id="pedidos" class="section">
+  <h2>Pedidos recibidos</h2>
+<input type="text" id="buscarPedido" placeholder="Buscar por nombre o teléfono" onkeyup="filtrarPedidos()">
+  <div id="listaPedidos"></div>
+</div>
+
+<!-- CARRITO -->
+<div id="carrito">
+  <h3>Carrito</h3>
+  <ul id="lista"></ul>
+  <p>Total: S/ <span id="total">0</span></p>
+  <p>Tiempo: <span id="tiempo">10:00</span></p>
+  <button onclick="mostrar('checkout'); renderCheckout()">Finalizar compra</button>
+</div>
+
+<script>
+let productos = [];
+let carrito = [];
+let tiempo = 600;
+let pedidosGlobal = [];
+
+function mostrar(s){
+document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+document.getElementById(s).classList.add('active');
+}
+
+function renderProductos(lista = productos){
+  const cont = document.getElementById("productos");
+  cont.innerHTML = "";
+
+  lista.forEach((p, i) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <div class="img-box">${p.imagen ? `<img src="${p.imagen}" width="100%" height="120" style="object-fit:cover;">` : 'Sin imagen'}</div>
+      <h3>${p.nombre || 'Sin nombre'}</h3>
+      <p>S/ ${p.precio || 0}</p>
+      <p>${p.categoria || 'Sin categoría'}</p>
+      <p>Stock: ${p.stock || 0}</p>
+      ${Number(p.stock) > 0 
+        ? `<button onclick="agregarCarrito(${i})">Agregar</button>` 
+        : `<button disabled>Sin stock</button>`}
+      ${localStorage.getItem('admin') === 'true' ? `<button onclick="eliminarProducto('${p._id}')">Eliminar</button>` : ''}
+    `;
+
+    cont.appendChild(card);
+  });
+}
+function agregarProducto(){
+  let p = {
+    nombre: document.getElementById('nombre').value,
+    precio: document.getElementById('precio').value,
+    imagen: document.getElementById('imagen').value,
+    categoria: document.getElementById('categoria').value,
+    stock: document.getElementById('stock').value
+  };
+
+  if (!p.nombre || !p.precio) {
+    alert('Pon nombre y precio');
+    return;
+  }
+
+  fetch('/productos', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(p)
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert('Producto guardado');
+    return fetch('/productos');
+  })
+  .then(res => res.json())
+  .then(data => {
+    productos = data;
+    renderProductos(data);
+
+    document.getElementById('nombre').value = '';
+    document.getElementById('precio').value = '';
+    document.getElementById('imagen').value = '';
+    document.getElementById('categoria').value = '';
+    document.getElementById('stock').value = '';
+  })
+  .catch(error => {
+    console.log('Error:', error);
+  });
+}
+
+function buscar(){
+let txt=buscador.value.toLowerCase();
+renderProductos(productos.filter(p=>p.nombre.toLowerCase().includes(txt)));
+}
+
+function filtrar(){
+let cat=filtro.value;
+if(!cat) return renderProductos();
+renderProductos(productos.filter(p=>p.categoria==cat));
+}
+
+function agregarCarrito(i){
+  const producto = productos[i];
+  const encontrado = carrito.find(p => p._id === producto._id);
+
+  if (encontrado) {
+    if (encontrado.cantidad >= Number(producto.stock)) {
+      alert('No hay más stock disponible');
+      return;
+    }
+    encontrado.cantidad += 1;
+  } else {
+    if (Number(producto.stock) <= 0) {
+      alert('Producto sin stock');
+      return;
+    }
+
+    carrito.push({
+      ...producto,
+      cantidad: 1
+    });
+  }
+
+  renderCarrito();
+}
+
+function renderCarrito(){
+  let lista = document.getElementById("lista");
+  let total = 0;
+
+  lista.innerHTML = "";
+
+  carrito.forEach((p, i) => {
+    total += Number(p.precio) * p.cantidad;
+
+    lista.innerHTML += `
+      <li>
+        ${p.nombre} x${p.cantidad} - S/${Number(p.precio) * p.cantidad}
+        <button onclick="eliminar(${i})">X</button>
+      </li>
+    `;
+  });
+
+  document.getElementById("total").innerText = total;
+}
+
+function eliminar(i){
+carrito.splice(i,1);
+renderCarrito();
+}
+
+function renderCheckout(){
+  const resumen = document.getElementById("resumenCheckout");
+  const totalCheckout = document.getElementById("totalCheckout");
+
+  resumen.innerHTML = "";
+  let total = 0;
+
+  carrito.forEach(p => {
+    const subtotal = Number(p.precio) * (p.cantidad || 1);
+    total += subtotal;
+
+    resumen.innerHTML += `
+      <p>${p.nombre} x${p.cantidad || 1} - S/${subtotal}</p>
+    `;
+  });
+
+  totalCheckout.innerText = total;
+}
+
+function mostrarInfoPago(){
+  const metodo = document.getElementById("metodoPago").value;
+  const info = document.getElementById("infoPago");
+  const btn = document.getElementById("btnPedido");
+
+  if (metodo === "yape") {
+    info.innerHTML = "<p>Yapea al número: 999999999</p>";
+    btn.innerText = "Enviar pedido por WhatsApp";
+  } else if (metodo === "transferencia") {
+    info.innerHTML = "<p>Transferencia BCP: 123-456-789</p>";
+    btn.innerText = "Confirmar pedido";
+  } else if (metodo === "contraentrega") {
+    info.innerHTML = "<p>Pagarás al recibir el pedido.</p>";
+    btn.innerText = "Pedir ahora";
+  } else {
+    info.innerHTML = "";
+    btn.innerText = "Completar pedido";
+  }
+}
+
+function enviarWhatsApp(){
+const nombreCliente = document.getElementById('nombreCliente').value;
+const telefono = document.getElementById('telefonoCliente').value;
+const direccion = document.getElementById('direccionCliente').value;
+const metodoPago = document.getElementById('metodoPago').value;
+
+if (!nombreCliente || !telefono || !direccion || !metodoPago) {
+  alert('Completa nombre, teléfono, dirección y método de pago');
+  return;
+}
+
+  let total = 0;
+  carrito.forEach(p => total += Number(p.precio) * (p.cantidad || 1));
+
+  fetch('/pedidos', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+  nombreCliente: nombreCliente,
+  telefono: telefono,
+  direccion: direccion,
+  metodoPago: metodoPago,
+  productos: carrito,
+  total: total
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    let msg = "Pedido:%0A";
+    msg += `Nombre: ${nombreCliente}%0A`;
+    msg += `Teléfono: ${telefono}%0A`;
+    msg += `Dirección: ${direccion}%0A%0A`;
+    msg += `Pago: ${metodoPago}%0A%0A`;
+
+    carrito.forEach(p => {
+      msg += `- ${p.nombre} x${p.cantidad || 1} S/${Number(p.precio) * (p.cantidad || 1)}%0A`;
+    });
+
+    msg += `%0ATotal: S/${total}`;
+
+    window.open(`https://wa.me/51999999999?text=${msg}`);
+
+    alert('Pedido guardado en MongoDB');
+
+    carrito = [];
+    renderCarrito();
+
+    document.getElementById('nombreCliente').value = '';
+    document.getElementById('telefonoCliente').value = '';
+    document.getElementById('direccionCliente').value = '';
+    document.getElementById('metodoPago').value = '';
+
+    return fetch('/productos');
+  })
+  .then(res => res.json())
+  .then(data => {
+    productos = data;
+    renderProductos(data);
+  })
+  .catch(error => {
+    console.log('Error:', error);
+  });
+}
+
+// LOGIN SIMPLE
+function guardarUsuario(){
+  localStorage.setItem('user', user.value);
+  localStorage.setItem('pass', pass.value);
+  alert('Registrado');
+}
+
+function login(){
+  const userInput = document.getElementById('user').value;
+  const passInput = document.getElementById('pass').value;
+
+  if(userInput === "admin" && passInput === "1234"){
+    alert('Admin logueado');
+
+    localStorage.setItem('admin', 'true');
+
+    // mostrar botones admin
+    document.getElementById('btnAdmin').style.display = 'inline';
+    document.getElementById('btnPedidos').style.display = 'inline';
+    document.getElementById('btnResumen').style.display = 'inline';
+    document.getElementById('btnSalir').style.display = 'inline';
+
+    renderProductos(productos);
+    mostrar('admin');
+  } else {
+    alert('Usuario normal');
+    mostrar('catalogo');
+  }
+}
+
+// TEMPORIZADOR
+setInterval(() => {
+  tiempo--;
+  let m = Math.floor(tiempo / 60);
+  let s = tiempo % 60;
+  document.getElementById('tiempo').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+
+  if (tiempo <= 0) {
+    carrito = [];
+    renderCarrito();
+    tiempo = 600;
+  }
+}, 1000);
+
+fetch('/productos')
+  .then(res => res.json())
+  .then(data => {
+    productos = data;
+    renderProductos(data);
+  })
+  .catch(error => {
+    console.log('Error:', error);
+  });
+
+function eliminarProducto(id){
+  fetch('/productos/' + id, {
+    method: 'DELETE'
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert('Producto eliminado');
+    return fetch('/productos');
+  })
+  .then(res => res.json())
+  .then(data => {
+    productos = data;
+    renderProductos(data);
+  })
+  .catch(error => {
+    console.log('Error:', error);
+  });
+}
+
+function cargarPedidos(){
+  fetch('/pedidos')
+    .then(res => res.json())
+    .then(data => {
+      pedidosGlobal = data;
+      const cont = document.getElementById('listaPedidos');
+      cont.innerHTML = '';
+
+      data.forEach(pedido => {
+        let productosHtml = '';
+
+        pedido.productos.forEach(p => {
+          productosHtml += `<p>${p.nombre} x${p.cantidad || 1}</p>`;
+        });
+
+        cont.innerHTML += `
+          <div class="card">
+            <h3>${pedido.nombreCliente || 'Cliente sin nombre'}</h3>
+            <p>Teléfono: ${pedido.telefono || '-'}</p>
+            <p>Dirección: ${pedido.direccion || '-'}</p>
+            <p>Total: S/ ${pedido.total || 0}</p>
+            <p>Pago: ${pedido.metodoPago || '-'}</p>
+            <p>Estado: <span class="estado ${pedido.estado || 'pendiente'}">${pedido.estado || 'pendiente'}</span></p>
+            ${localStorage.getItem('admin') === 'true' ? `<button onclick="eliminarPedido('${pedido._id}')">Eliminar</button>` : ''}
+            <select onchange="cambiarEstado('${pedido._id}', this.value)">
+              <option value="pendiente" ${pedido.estado === 'pendiente' ? 'selected' : ''}>Pendiente</option>
+              <option value="confirmado" ${pedido.estado === 'confirmado' ? 'selected' : ''}>Confirmado</option>
+              <option value="entregado" ${pedido.estado === 'entregado' ? 'selected' : ''}>Entregado</option>
+            </select>
+            <div>${productosHtml}</div>
+          </div>
+        `;
+      });
+    })
+    .catch(error => {
+      console.log('Error:', error);
+    });
+}
+
+function cambiarEstado(id, nuevoEstado){
+  fetch('/pedidos/' + id, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      estado: nuevoEstado
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert('Estado actualizado');
+    cargarPedidos();
+  })
+  .catch(error => {
+    console.log('Error:', error);
+  });
+}
+function filtrarPedidos(){
+  const texto = document.getElementById('buscarPedido').value.toLowerCase();
+
+  const filtrados = pedidosGlobal.filter(p =>
+    (p.nombreCliente || '').toLowerCase().includes(texto) ||
+    (p.telefono || '').toLowerCase().includes(texto)
+  );
+
+  mostrarPedidosFiltrados(filtrados);
+}
+
+function mostrarPedidosFiltrados(data){
+  const cont = document.getElementById('listaPedidos');
+  cont.innerHTML = '';
+
+  data.forEach(pedido => {
+    let productosHtml = '';
+
+    pedido.productos.forEach(p => {
+      productosHtml += `<p>${p.nombre} x${p.cantidad || 1}</p>`;
+    });
+
+    cont.innerHTML += `
+      <div class="card">
+        <h3>${pedido.nombreCliente || 'Cliente sin nombre'}</h3>
+        <p>Teléfono: ${pedido.telefono || '-'}</p>
+        <p>Dirección: ${pedido.direccion || '-'}</p>
+        <p>Total: S/ ${pedido.total || 0}</p>
+        <p>Pago: ${pedido.metodoPago || '-'}</p>
+        <p>Estado: <span class="estado ${pedido.estado || 'pendiente'}">${pedido.estado || 'pendiente'}</span></p>
+        <div>${productosHtml}</div>
+      </div>
+    `;
+  });
+}
+function eliminarPedido(id){
+  if(!confirm('¿Eliminar pedido?')) return;
+
+  fetch('/pedidos/' + id, {
+    method: 'DELETE'
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert('Pedido eliminado');
+    cargarPedidos();
+  })
+  .catch(error => {
+    console.log('Error:', error);
+  });
+}
+function cargarResumen(){
+  fetch('/pedidos')
+    .then(res => res.json())
+    .then(data => {
+
+      let totalPedidos = data.length;
+      let totalVentas = 0;
+      let pendientes = 0;
+      let confirmados = 0;
+      let entregados = 0;
+
+  data.forEach(p => {
+  if(p.estado === 'pendiente') pendientes++;
+  if(p.estado === 'confirmado') confirmados++;
+  if(p.estado === 'entregado') {
+    entregados++;
+    totalVentas += Number(p.total || 0);
+  }
+});
+
+      document.getElementById('totalPedidos').innerText = totalPedidos;
+      document.getElementById('totalVentas').innerText = totalVentas;
+      document.getElementById('totalPendientes').innerText = pendientes;
+      document.getElementById('totalConfirmados').innerText = confirmados;
+      document.getElementById('totalEntregados').innerText = entregados;
+      
+    })
+    .catch(error => {
+      console.log('Error:', error);
+    });
+}
+
+if(localStorage.getItem('admin') === 'true'){
+  document.getElementById('btnAdmin').style.display = 'inline';
+  document.getElementById('btnPedidos').style.display = 'inline';
+  document.getElementById('btnResumen').style.display = 'inline';
+  document.getElementById('btnSalir').style.display = 'inline';
+} else {
+  document.getElementById('btnAdmin').style.display = 'none';
+  document.getElementById('btnPedidos').style.display = 'none';
+  document.getElementById('btnResumen').style.display = 'none';
+  document.getElementById('btnSalir').style.display = 'none';
+}
+
+function cerrarSesion(){
+  localStorage.removeItem('admin');
+
+  document.getElementById('btnAdmin').style.display = 'none';
+  document.getElementById('btnPedidos').style.display = 'none';
+  document.getElementById('btnResumen').style.display = 'none';
+  document.getElementById('btnSalir').style.display = 'none';
+
+  renderProductos(productos);
+
+  alert('Sesión cerrada');
+  mostrar('catalogo');
+}
+
+</script>
+<div id="resumen" class="section">
+  <h2>Resumen de ventas</h2>
+
+  <div class="resumen-grid">
+    <div class="resumen-card">
+      <h3>Total pedidos</h3>
+      <p id="totalPedidos">0</p>
+    </div>
+
+    <div class="resumen-card">
+      <h3>Total ventas</h3>
+      <p id="totalVentas">0</p>
+    </div>
+
+    <div class="resumen-card">
+      <h3>Pendientes</h3>
+      <p id="totalPendientes">0</p>
+    </div>
+
+    <div class="resumen-card">
+      <h3>Confirmados</h3>
+      <p id="totalConfirmados">0</p>
+    </div>
+
+    <div class="resumen-card">
+      <h3>Entregados</h3>
+      <p id="totalEntregados">0</p>
+    </div>
+  </div>
+</div>
