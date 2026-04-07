@@ -5,7 +5,7 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-const uri = process.env.MONGODB_URI || "mongodb://Mespachill:15122003G@ac-d1rpxjr-shard-00-00.layhyhl.mongodb.net:27017,ac-d1rpxjr-shard-00-01.layhyhl.mongodb.net:27017,ac-d1rpxjr-shard-00-02.layhyhl.mongodb.net:27017/?ssl=true&replicaSet=atlas-n795ap-shard-0&authSource=admin&appName=Cluster0";
+const uri = process.env.MONGODB_URI || "mongodb://Mespachill:22151203MG@ac-d1rpxjr-shard-00-00.layhyhl.mongodb.net:27017,ac-d1rpxjr-shard-00-01.layhyhl.mongodb.net:27017,ac-d1rpxjr-shard-00-02.layhyhl.mongodb.net:27017/?ssl=true&replicaSet=atlas-n795ap-shard-0&authSource=admin&appName=Cluster0";
 mongoose.connect(uri)
   .then(() => console.log("✅ Conectado a MongoDB"))
   .catch(err => console.log("❌ Error Mongo:", err));
