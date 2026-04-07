@@ -4,6 +4,7 @@ const path = require('path');
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(express.static(__dirname));
 
 const uri = process.env.MONGODB_URI || "mongodb://Mespachill:22151203MG@ac-d1rpxjr-shard-00-00.layhyhl.mongodb.net:27017,ac-d1rpxjr-shard-00-01.layhyhl.mongodb.net:27017,ac-d1rpxjr-shard-00-02.layhyhl.mongodb.net:27017/?ssl=true&replicaSet=atlas-n795ap-shard-0&authSource=admin&appName=Cluster0";
 mongoose.connect(uri)
